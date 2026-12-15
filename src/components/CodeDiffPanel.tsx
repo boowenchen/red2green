@@ -206,7 +206,7 @@ export function CodeDiffPanel({
             onClick={() => setActiveTab('source')}
           >
             <FileCode2 size={12} style={{ marginRight: 5, verticalAlign: -2 }} />
-            Source Code
+            Source
           </button>
           <button
             type="button"
@@ -216,7 +216,7 @@ export function CodeDiffPanel({
             onClick={() => setActiveTab('diff')}
           >
             <GitCompare size={12} style={{ marginRight: 5, verticalAlign: -2 }} />
-            Minimal Patch Diff
+            Patch Diff
             {unifiedDiff && (
               <span
                 style={{
@@ -238,16 +238,16 @@ export function CodeDiffPanel({
             onClick={() => setActiveTab('export')}
           >
             <PackageCheck size={12} style={{ marginRight: 5, verticalAlign: -2 }} />
-            Export Bundle
+            Export
           </button>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span className="label-xs">Target</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flexShrink: 1 }}>
+          <span className="label-xs" style={{ flexShrink: 0 }}>Target</span>
           <select
             aria-label="Target function symbol"
             className="select-input"
-            style={{ height: 24, fontSize: 11, maxWidth: 155 }}
+            style={{ height: 24, fontSize: 11, width: '100%', maxWidth: 150, minWidth: 88, textOverflow: 'ellipsis' }}
             value={targetName}
             onChange={(e) => onSelectTarget(e.target.value)}
           >
@@ -479,17 +479,18 @@ export function CodeDiffPanel({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: 12,
           fontSize: 11,
           color: '#5B6778',
           flexShrink: 0,
         }}
       >
-        <span className="mono" style={{ whiteSpace: 'nowrap' }}>{filename}</span>
+        <span className="mono" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>{filename}</span>
         <span
           className="mono"
-          style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+          style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}
         >
-          sucrase(ts,imports) · acorn AST · 0 external requires
+          sucrase · acorn AST · 0 requires
         </span>
       </div>
     </section>
