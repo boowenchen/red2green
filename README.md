@@ -2,7 +2,19 @@
 
 **Sub-10s Adversarial Execution & Auto-Patch Sandbox — Powered by Fireworks Nexus Auto (Open-Weight Only)**
 
-> Built for the **Fireworks Ultra-Fast Buildathon** · **Indie Track** · **Solo (`Boowen Chen`)** · **Open-weight models only**
+> **Live Workbench:** https://red2green.pages.dev  
+> **Cross-Site OOPIF Sandbox Host:** https://red2green-sandbox.pages.dev  
+> **Public Repository:** https://github.com/boowenchen/red2green  
+> **90s Demo Script & Production Spec:** [DEMO-SCRIPT-90S.md](./DEMO-SCRIPT-90S.md)
+
+| Submission Field (Rules §6) | Value |
+|---|---|
+| **Event** | Fireworks Ultra-Fast Buildathon |
+| **Builder** | Boowen Chen (Solo) |
+| **Track** | Indie Track |
+| **Coding Agent** | Codex CLI (via Fireworks Nexus Auto) |
+| **Model Option** | **Open-weight models only** (`0` closed-weight turns verified) |
+| **Live Hosting** | Cloudflare Pages + Pages Functions (`$0` free tier, zero embedded developer keys) |
 
 ---
 
@@ -65,12 +77,16 @@ Generating 100 lines of TypeScript with AI takes 3 seconds — proving it does n
 
 ## Built-In Real-World Verification Cases (Cross-Timezone Deterministic)
 
-| # | Case | Real Bugs Reproduced in Sandbox (RED → GREEN) |
-|---|---|---|
-| **01** | **Checkout Pricing & Coupon Engine** (`checkoutPricing.ts`) | IEEE-754 float drift (`0.1 + 0.2`), stacked discounts underflowing below `$0`, `NaN`/negative coupon & fractional quantity bypass |
-| **02** | **Async Wallet Ledger Transfer** (`walletLedger.ts`) | Concurrent `Promise.all` TOCTOU double-spend on instantiable `createLedger()`, self-transfer (`from === to`) balance inflation, negative amount theft |
-| **03** | **RBAC Path & Token Guard** (`rbacGuard.ts`) | `/public/../admin` path traversal, uppercase route confusion (`/ADMIN`), `Object.prototype` role pollution via `__proto__`/`constructor` |
-| **04** | **Recurring Billing Date Scheduler** (`billingScheduler.ts`) | Pure-UTC + explicit `utcOffsetMinutes` (zero local-TZ drift): `Jan 31 + 1m → Mar 03` overflow, leap-year `Feb 29` handling, silent `Invalid Date` |
+Every default case runs **Stage 3 (RED) and Stage 5 (GREEN) live in your browser's 3-layer sandbox** with zero API key required, paired with authentic sanitized Fireworks Nexus (`model: "auto"`, open-weight only) captured traces (`2026-12-15T02:11–02:12Z`, `0` closed-weight turns):
+
+| # | Case | Real Bugs Reproduced in Live Sandbox | Measured Wall Time | Peak TPS | Peak KV Hit | RED → GREEN | Est. Run Cost* |
+|---|---|---|---:|---:|---:|---|---:|
+| **01** | **Checkout Pricing & Coupon Engine** (`checkoutPricing.ts`) | Oversized fixed coupons & stacked percent coupons driving totals below `$0`, negative coupon value inflation, negative quantity bypass | `11.25s` | `1,326 tok/s` | `83.9%` | `6 RED` → **`8/8 GREEN`** | `$0.0084` |
+| **02** | **Async Wallet Ledger Transfer** (`walletLedger.ts`) | Concurrent `Promise.allSettled` TOCTOU double-spend on `createLedger()`, opposite-direction race corruption, negative reverse-transfer minting, `NaN` poisoning | **`9.54s`** | **`1,586 tok/s`** | **`84.9%`** | `7 RED` → **`9/9 GREEN`** | **`$0.0086`** |
+| **03** | **RBAC Path & Token Guard** (`rbacGuard.ts`) | `/public/../admin/users` path traversal, prefix segment-boundary bypass (`/publicity` matching `/public`), prototype-inherited `toString`/`constructor` role crash | `11.26s` | **`1,661 tok/s`** | `83.7%` | `3 RED` → **`5/5 GREEN`** | `$0.0099` |
+| **04** | **Recurring Billing Date Scheduler** (`billingScheduler.ts`) | Pure-UTC + explicit `utcOffsetMinutes` (zero local-TZ drift): `Jan 31 + 1m → Mar 02/03` overflow, leap-year `Feb 29`, negative cycle rewind, malformed anchor `RangeError` | **`9.57s`** | `1,287 tok/s` | **`85.1%`** | `7 RED` → **`9/9 GREEN`** | `$0.0076` |
+
+*\*Measured wall time, TPS, and KV cache hit rates come directly from live Fireworks Nexus `model: "auto"` responses (`deepseek-v4p1-flash-1017-ultrafast`, see `src/data/verified-traces.ts` and `src/data/build-proof.json`). Run cost and `~65 tok/s` reference tracks are explicitly labeled as calculated estimates from SSE `usage` tokens (Rules §8).*
 
 ---
 
@@ -121,8 +137,8 @@ Set `VITE_CROSS_SITE_SANDBOX_URL=https://red2green-sandbox.pages.dev` if deployi
 
 ## AI Assistance & Third-Party Disclosure (Rules §4)
 
-- **Fireworks Nexus (Open-Weight Only)**: All runtime verification, build-time adversarial architecture audits, and captured default traces were executed exclusively through Fireworks Nexus (`model: "auto"`, open-weight models only — zero closed-weight provider keys attached, verified `0` closed-weight turns across all recorded sessions; primary served open-weight models: `deepseek-v4p1-flash-1017-ultrafast`, `glm-5p3`).
-- **Development Workflow Disclosure**: Pre-build specification research, adversarial red-team specification review, and scaffolding assistance utilized AI coding/review assistants in addition to Fireworks Nexus open-weight inference validation. All architecture decisions, security boundaries, tests, and end-to-end verification were reviewed and verified directly on real test runs.
+- **Fireworks Nexus (Open-Weight Only)**: All runtime verification, live trace captures, and Codex-connected build validation were executed exclusively through Fireworks Nexus (`model: "auto"`, open-weight models only — zero closed-weight provider keys attached, verified **`32` open-weight turns / `0` closed-weight turns** in `src/data/build-proof.json`; recorded served open-weight model across all verified runs: `deepseek-v4p1-flash-1017-ultrafast`).
+- **Development Workflow Disclosure**: Core build verification and trace captures ran through Codex + Fireworks Nexus Auto (open-weight only). Pre-build specification research, independent adversarial red-team specification audits, and scaffolding assistance utilized AI coding/review assistants. All architecture decisions, security boundaries, unit/integration tests (`23/23` passing in Vitest), and live browser deployments were verified directly on real runs.
 - **Third-Party Open-Source Libraries**:
   - `react`, `react-dom`, `vite`, `typescript`, `vitest` (UI & build toolchain)
   - `codemirror`, `@codemirror/lang-javascript`, `@codemirror/state`, `@codemirror/view`, `@lezer/highlight` (Code editor)
