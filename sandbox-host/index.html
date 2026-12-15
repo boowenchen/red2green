@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; child-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none';" />
+  <title>Red2Green Isolated Sandbox Host</title>
+</head>
+<body>
+<script>
+(function () {
+  'use strict';
+  const ALLOWED_PARENT_ORIGINS = new Set([
+    'https://red2green.sidecoo.com',
+    'https://red2green.pages.dev',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:4173',
+    'http://127.0.0.1:4173',
+  ]);
+  function isAllowedOrigin(origin) {
+    if (!origin || origin === 'null') return false;
+    if (ALLOWED_PARENT_ORIGINS.has(origin)) return true;
+    return /^https:\/\/[a-z0-9-]+\.red2green\.pages\.dev$/i.test(origin);
+  }
+
+  let activeWorker = null;
+  let activeUrl = null;
+  let boundOrigin = null;
+
+  function cleanup() {
+    if (activeWorker) {
+      try { activeWorker.terminate(); } catch {}
+      activeWorker = null;
+    }
+    if (activeUrl) {
+      try { URL.revokeObjectURL(activeUrl); } catch {}
+      activeUrl = null;
+    }
+  }
+
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== window.parent) return;
+    if (!isAllowedOrigin(ev.origin)) return;
+    boundOrigin = ev.origin;
+
+    const msg = ev.data;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'RED2GREEN_PING') {
+      try {
+        const probeBlob = new Blob(['self.postMessage({ok:true});'], { type: 'application/javascript' });
+        const probeUrl = URL.createObjectURL(probeBlob);
+        const w = new Worker(probeUrl);
+        w.onmessage = function () {
+          w.terminate();
+          URL.revokeObjectURL(probeUrl);
+          window.parent.postMessage({ type: 'RED2GREEN_PONG', requestId: msg.requestId, ok: true, mode: 'cross-site' }, boundOrigin);
+        };
+        w.onerror = function (err) {
+          w.terminate();
+          URL.revokeObjectURL(probeUrl);
+          window.parent.postMessage({ type: 'RED2GREEN_PONG', requestId: msg.requestId, ok: false, error: String(err.message || err) }, boundOrigin);
+        };
+      } catch (err) {
+        window.parent.postMessage({ type: 'RED2GREEN_PONG', requestId: msg.requestId, ok: false, error: String(err && err.message || err) }, boundOrigin);
+      }
+      return;
+    }
+
+    if (msg.type !== 'RED2GREEN_EXEC_TEST') return;
+    cleanup();
+    const { requestId, workerSource, timeoutMs } = msg;
+    const clampedTimeout = Math.min(Math.max(Number(timeoutMs) || 500, 50), 1500);
+    let settled = false;
+
+    try {
+      const blob = new Blob([String(workerSource || '')], { type: 'application/javascript' });
+      activeUrl = URL.createObjectURL(blob);
+      activeWorker = new Worker(activeUrl);
+
+      const timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        window.parent.postMessage({
+          type: 'RED2GREEN_TEST_RESULT',
+          requestId,
+          result: {
+            status: 'TIMEOUT',
+            durationMs: clampedTimeout,
+            assertionCount: 0,
+            errorMessage: 'Execution exceeded ' + clampedTimeout + 'ms per-test watchdog limit (worker terminated).',
+          },
+        }, boundOrigin);
+      }, clampedTimeout);
+
+      activeWorker.onmessage = function (workerEv) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        window.parent.postMessage({
+          type: 'RED2GREEN_TEST_RESULT',
+          requestId,
+          result: workerEv.data,
+        }, boundOrigin);
+      };
+
+      activeWorker.onerror = function (workerErr) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        window.parent.postMessage({
+          type: 'RED2GREEN_TEST_RESULT',
+          requestId,
+          result: {
+            status: 'FAIL',
+            durationMs: 0,
+            assertionCount: 0,
+            errorMessage: String(workerErr.message || 'Worker runtime error'),
+            errorLine: typeof workerErr.lineno === 'number' ? workerErr.lineno : undefined,
+          },
+        }, boundOrigin);
+      };
+    } catch (err) {
+      cleanup();
+      window.parent.postMessage({
+        type: 'RED2GREEN_TEST_RESULT',
+        requestId,
+        result: {
+          status: 'FAIL',
+          durationMs: 0,
+          assertionCount: 0,
+          errorMessage: 'Sandbox worker launch failed: ' + String(err && err.message || err),
+        },
+      }, boundOrigin);
+    }
+  });
+
+  if (document.referrer) {
+    try {
+      const refOrigin = new URL(document.referrer).origin;
+      if (isAllowedOrigin(refOrigin)) {
+        window.parent.postMessage({ type: 'RED2GREEN_HOST_READY', mode: 'cross-site' }, refOrigin);
+      }
+    } catch {}
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+name = "red2green"
+compatibility_date = "2025-12-01"
+pages_build_output_dir = "dist"
+
+[vars]
+ALLOW_LOCALHOST_CORS = "false"

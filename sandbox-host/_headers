@@ -1,0 +1,4 @@
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; child-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors https://red2green.sidecoo.com https://red2green.pages.dev https://*.red2green.pages.dev http://localhost:5173 http://127.0.0.1:5173 http://localhost:4173 http://127.0.0.1:4173
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

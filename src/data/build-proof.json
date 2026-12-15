@@ -1,0 +1,93 @@
+{
+  "generatedAtUtc": "2026-12-15T02:12:28.641Z",
+  "track": "Indie Track — Open-weight only",
+  "codingAgent": "Codex + Fireworks Nexus Auto",
+  "modelPolicy": "Open-weight only (0 closed-weight provider keys; 0 closed-weight turns)",
+  "closedModelTurns": 0,
+  "openWeightTurns": 32,
+  "servedModels": [
+    "deepseek-v4p1-flash-1017-ultrafast"
+  ],
+  "totalPromptTokens": 30942,
+  "totalCachedTokens": 17634,
+  "totalCompletionTokens": 53444,
+  "totalEstimatedCostUsd": 0.052198,
+  "totalEstimatedBaselineUsd": 4.47243,
+  "totalEstimatedSavingsUsd": 4.420232,
+  "savingsBaselineLabel": "Claude Opus 5.5 (Estimated from SSE turn usage)",
+  "verifiedCaseCaptures": [
+    {
+      "caseId": "checkout-pricing",
+      "capturedAtUtc": "2026-12-15T02:11:34.836Z",
+      "servedModels": [
+        "deepseek-v4p1-flash-1017-ultrafast"
+      ],
+      "requestIds": [
+        "chatcmpl-5a84d64a0c8444da87f1b5914df0d59c",
+        "chatcmpl-db72b58095594239ac9111d7465ff6f3",
+        "chatcmpl-cf015723e8964a6bb2aa64bb3cdd7d1c",
+        "chatcmpl-425bac08073a4678b249a96435623b42",
+        "chatcmpl-c386f78bedf44f05a0f7ab2ae699f4f2"
+      ],
+      "wallTimeMs": 11249,
+      "redCount": 6,
+      "greenPassCount": 8,
+      "totalTests": 8
+    },
+    {
+      "caseId": "async-wallet-ledger",
+      "capturedAtUtc": "2026-12-15T02:11:44.921Z",
+      "servedModels": [
+        "deepseek-v4p1-flash-1017-ultrafast"
+      ],
+      "requestIds": [
+        "chatcmpl-2cd2c7c0e38749178bf9a957fdfc3792",
+        "chatcmpl-2492fdbee383481a8c55ef44137236d0",
+        "chatcmpl-e155fe9c8eac4ab89926e66ea46ae5d4",
+        "chatcmpl-57aef9a8c8c9442ca9c47e9126c8dd8d",
+        "chatcmpl-4ef9c3f768e740e9b670cf952b2579d5"
+      ],
+      "wallTimeMs": 9538,
+      "redCount": 7,
+      "greenPassCount": 9,
+      "totalTests": 9
+    },
+    {
+      "caseId": "rbac-path-guard",
+      "capturedAtUtc": "2026-12-15T02:12:17.896Z",
+      "servedModels": [
+        "deepseek-v4p1-flash-1017-ultrafast"
+      ],
+      "requestIds": [
+        "chatcmpl-4debcd0655f94a15893773fdd10ab5e8",
+        "chatcmpl-6f3b68505f5d442087d935366894efc7",
+        "chatcmpl-1542093422624c0aa4fade765f6e8303",
+        "chatcmpl-9c7c8c10c0534e6f867e9bcbee9dc497",
+        "chatcmpl-9a0362cbc9df4f9ca150a365e04f939f"
+      ],
+      "wallTimeMs": 11256,
+      "redCount": 3,
+      "greenPassCount": 5,
+      "totalTests": 5
+    },
+    {
+      "caseId": "utc-billing-scheduler",
+      "capturedAtUtc": "2026-12-15T02:12:27.816Z",
+      "servedModels": [
+        "deepseek-v4p1-flash-1017-ultrafast"
+      ],
+      "requestIds": [
+        "chatcmpl-328159393a684eb5b0cbca74fb9cabea",
+        "chatcmpl-2c7fb267ae2b4b2688386938d09b2cd7",
+        "chatcmpl-81521dcb81cc4163810aaaa3829331df",
+        "chatcmpl-5bab49aeb49141b0a4a84e7a9df1cec3",
+        "chatcmpl-a54d538b52be48e59b1bb7cc414937c5"
+      ],
+      "wallTimeMs": 9566,
+      "redCount": 7,
+      "greenPassCount": 9,
+      "totalTests": 9
+    }
+  ],
+  "disclosure": "Sanitized telemetry recorded from live Fireworks Nexus model:\"auto\" open-weight runs (32 turns, 0 closed-weight routes). Official Savings API OK: rows=0, actual=$0.000000, saved=$0.000000"
+}
